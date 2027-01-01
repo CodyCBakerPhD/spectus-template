@@ -1,0 +1,14 @@
+# For Copier (https://copier.readthedocs.io), which brings a data repository up to date with this template.
+# There is nothing to ask: everything works as it is, so that GitHub's "Use this template" gives the same as Copier does.
+
+_min_copier_version: "9.0.0"
+_exclude:
+  # What only the template itself needs
+  - /copier.yml
+  - /AGENTS.md
+  - /.pre-commit-config.yaml
+  - /.github/workflows/template.yml
+  - .git
+# The owner's own once it is there
+_skip_if_exists:
+  - /README.md

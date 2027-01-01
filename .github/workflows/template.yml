@@ -1,0 +1,78 @@
+name: Template
+
+# For the template itself; a copy of it can delete this file. Checks that copies can be made from it, and releases the
+# version that `.copier-answers.yml` gives once it is on `main`, which `copier update` then brings to the copies.
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Check
+    if: github.repository == 'CodyCBakerPhD/spectus-template'
+    runs-on: ubuntu-latest
+    env:
+      OWN_FILES: copier.yml AGENTS.md .pre-commit-config.yaml template.yml
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0  # With the tags of the versions released so far
+          persist-credentials: false
+
+      - name: Make a copy with Copier, and compare it
+        run: |
+          pipx run copier copy --defaults --vcs-ref HEAD . "$RUNNER_TEMP/copy"
+          exclude=()
+          for name in .git $OWN_FILES; do exclude+=("--exclude=$name"); done
+          diff --recursive "${exclude[@]}" . "$RUNNER_TEMP/copy"
+
+      # Otherwise it would not reach the copies. Dependabot brings them new versions of the scanner by itself, and their
+      # README is their own.
+      - name: Check that a change for the copies has a new version
+        run: |
+          version=$(sed -n 's/^_commit: //p' .copier-answers.yml)
+          if ! git rev-parse --quiet --verify "refs/tags/$version"; then
+            echo "$version is new"
+            exit 0
+          fi
+          exclude=(':!README.md')
+          for name in $OWN_FILES; do exclude+=(":!**/$name" ":!$name"); done
+          if git diff --ignore-matching-lines='uses: CodyCBakerPhD/spectus-scan/' "$version" HEAD -- . "${exclude[@]}" | grep .; then
+            echo "::error file=.copier-answers.yml::This changes what copies get, so raise _commit to a version after $version."
+            exit 1
+          fi
+
+  release:
+    name: Release
+    needs: check
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Release the version if it is new
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(sed -n 's/^_commit: //p' .copier-answers.yml)
+          if git ls-remote --exit-code --tags origin "refs/tags/$tag"; then
+            echo "$tag has been released already"
+            exit 0
+          elif [[ $? -ne 2 ]]; then
+            echo "::error::Could not find out whether $tag has been released."
+            exit 1
+          fi
+          gh release create "$tag" --target "$GITHUB_SHA" --title "$tag" --generate-notes
