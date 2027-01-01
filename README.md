@@ -15,6 +15,9 @@ The [web page of spectus](https://CodyCBakerPhD.github.io/spectus/) shows them.
 
 From then on, it scans every hour.
 
+The button also copies four files that only the template itself needs.
+You can delete them: `AGENTS.md`, `copier.yml`, `.pre-commit-config.yaml`, and `.github/workflows/template.yml`.
+
 ### Choosing the repositories
 
 The first scan starts a branch named `config`, whose only file is `config.json`.
@@ -63,10 +66,12 @@ What is recorded, and how, is described in [spectus-scan](https://github.com/Cod
 ## Updates
 
 - **The scanner:** Dependabot opens a pull request for each new version. Merge it.
-- **The files of this template**, which rarely change: run [Copier](https://copier.readthedocs.io) in a clone, then commit what it changed.
+  If the first number of the version changed, update the files of this template as well, since they have changed with it.
+- **The files of this template**, which rarely change: run [Copier](https://copier.readthedocs.io) in a clone, look at what it changed with `git diff`, and commit that.
 
   ```bash
-  uvx copier update --defaults
+  uvx copier update
   ```
 
   It keeps your README, and your own changes to the other files where it can, such as another time of the scan.
+  Where it cannot, it marks both versions with `<<<<<<<` and `>>>>>>>`. If that is the version of the scanner, keep the higher one, and remove the marks before you commit.

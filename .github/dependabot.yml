@@ -5,6 +5,10 @@ updates:
     directory: "/"
     schedule:
       interval: "daily"
+    cooldown:
+      # It would wait three days otherwise
+      exclude:
+        - "CodyCBakerPhD/spectus-scan*"
     groups:
       # Both workflows at once
       spectus-scan:

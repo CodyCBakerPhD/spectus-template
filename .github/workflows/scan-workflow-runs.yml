@@ -6,7 +6,9 @@ name: Scan workflow runs
 on:
   schedule:
     - cron: '23 * * * *'  # Every hour
-    - cron: '53 4 * * *'  # Every day, with `force`, to pick up re-runs of runs that are not their repository's newest
+    # Every day, with `force`, to pick up re-runs of runs that are not their repository's newest. To change this time, change
+    # it in `force` below as well.
+    - cron: '53 4 * * *'
   workflow_dispatch:
     inputs:
       force:
@@ -19,13 +21,14 @@ permissions:
 
 jobs:
   scan:
+    # Dependabot raises this version
+    uses: CodyCBakerPhD/spectus-scan/.github/workflows/scan.yml@v0.1.0
     # The template itself records nothing
     if: github.repository != 'CodyCBakerPhD/spectus-template'
     permissions:
       contents: write
       actions: read
       checks: read
-    uses: CodyCBakerPhD/spectus-scan/.github/workflows/scan.yml@v0.1.0
     with:
       force: ${{ inputs.force || github.event.schedule == '53 4 * * *' }}
     secrets:

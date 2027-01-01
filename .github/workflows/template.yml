@@ -1,6 +1,6 @@
 name: Template
 
-# For the template itself; a copy of it can delete this file. Checks that copies can be made from it, and releases the
+# For the template itself; a copy of it does not need this file. Checks that copies can be made from it, and releases the
 # version that `.copier-answers.yml` gives once it is on `main`, which `copier update` then brings to the copies.
 
 on:
@@ -36,7 +36,7 @@ jobs:
           diff --recursive "${exclude[@]}" . "$RUNNER_TEMP/copy"
 
       # Otherwise it would not reach the copies. Dependabot brings them new versions of the scanner by itself, and their
-      # README is their own.
+      # README is their own. What copier.yml says can change what they get, so it counts although they do not get it.
       - name: Check that a change for the copies has a new version
         run: |
           version=$(sed -n 's/^_commit: //p' .copier-answers.yml)
@@ -45,7 +45,7 @@ jobs:
             exit 0
           fi
           exclude=(':!README.md')
-          for name in $OWN_FILES; do exclude+=(":!**/$name" ":!$name"); done
+          for name in ${OWN_FILES/copier.yml/}; do exclude+=(":!**/$name" ":!$name"); done
           if git diff --ignore-matching-lines='uses: CodyCBakerPhD/spectus-scan/' "$version" HEAD -- . "${exclude[@]}" | grep .; then
             echo "::error file=.copier-answers.yml::This changes what copies get, so raise _commit to a version after $version."
             exit 1

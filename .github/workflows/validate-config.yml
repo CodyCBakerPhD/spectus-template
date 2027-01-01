@@ -19,6 +19,7 @@ permissions:
 
 jobs:
   validate:
+    # Dependabot raises this version
+    uses: CodyCBakerPhD/spectus-scan/.github/workflows/validate-config.yml@v0.1.0
     # The template itself is checked by template.yml
     if: github.repository != 'CodyCBakerPhD/spectus-template'
-    uses: CodyCBakerPhD/spectus-scan/.github/workflows/validate-config.yml@v0.1.0
