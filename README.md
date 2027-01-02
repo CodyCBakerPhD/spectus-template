@@ -35,6 +35,11 @@ Change it there to record other organizations and repositories:
 ```
 
 `Validate config` checks each pull request into that branch, and the branch itself every day.
+To check it on your own computer first:
+
+```bash
+uvx --from con-spectus conspectus validate-config config.json
+```
 
 ### A token of your own
 
