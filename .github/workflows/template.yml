@@ -1,7 +1,8 @@
 name: Template
 
-# For the template itself; a copy of it does not need this file. Checks that copies can be made from it, and releases the
-# version that `.copier-answers.yml` gives once it is on `main`, which `copier update` then brings to the copies.
+# For the template itself; a copy of it does not need this file. Checks that copies can be made from it, and keeps a draft
+# release of the version that `.copier-answers.yml` gives for as long as that is not released. Somebody has to open that
+# draft and press Publish, and `copier update` then brings the version to the copies.
 
 on:
   pull_request:
@@ -51,11 +52,14 @@ jobs:
             exit 1
           fi
 
-  release:
-    name: Release
+  draft:
+    name: Prepare release draft
     needs: check
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    concurrency:
+      group: draft
+      cancel-in-progress: false
     permissions:
       contents: write
     steps:
@@ -63,16 +67,29 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Release the version if it is new
+      - name: Prepare the draft if the version is new
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           tag=$(sed -n 's/^_commit: //p' .copier-answers.yml)
           if git ls-remote --exit-code --tags origin "refs/tags/$tag"; then
-            echo "$tag has been released already"
+            echo "$tag has been released already, so there is nothing to prepare." >> "$GITHUB_STEP_SUMMARY"
             exit 0
           elif [[ $? -ne 2 ]]; then
             echo "::error::Could not find out whether $tag has been released."
             exit 1
           fi
-          gh release create "$tag" --target "$GITHUB_SHA" --title "$tag" --generate-notes
+
+          # The same notes as GitHub's own button writes; since the beginning if there was no release yet
+          since=()
+          if previous=$(gh release view --json tagName --jq .tagName); then since=(-f "previous_tag_name=$previous"); fi
+          gh api "repos/$GITHUB_REPOSITORY/releases/generate-notes" --jq .body > "$RUNNER_TEMP/notes.md" \
+            -f "tag_name=$tag" -f "target_commitish=$GITHUB_SHA" "${since[@]}"
+
+          draft=("$tag" --target "$GITHUB_SHA" --title "$tag" --notes-file "$RUNNER_TEMP/notes.md")
+          if gh release view "$tag" > /dev/null 2>&1; then
+            gh release edit "${draft[@]}"
+          else
+            gh release create "${draft[@]}" --draft
+          fi
+          echo "The draft of $tag is ready to be published." >> "$GITHUB_STEP_SUMMARY"
