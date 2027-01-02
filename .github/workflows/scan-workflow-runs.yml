@@ -1,0 +1,35 @@
+name: Scan workflow runs
+
+# Records the GitHub Actions runs of the repositories that `config.json` on the `config` branch lists.
+# How is described in https://github.com/CodyCBakerPhD/spectus-scan/blob/main/docs/workflow_runs.md.
+
+on:
+  schedule:
+    - cron: '23 * * * *'  # Every hour
+    # Every day, with `force`, to pick up re-runs of runs that are not their repository's newest. To change this time, change
+    # it in `force` below as well.
+    - cron: '53 4 * * *'
+  workflow_dispatch:
+    inputs:
+      force:
+        description: 'List the last 30 days of runs of every repository, even those whose newest run looks unchanged'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    # Dependabot raises this version
+    uses: CodyCBakerPhD/spectus-scan/.github/workflows/scan.yml@v0.1.0
+    # The template itself records nothing
+    if: github.repository != 'CodyCBakerPhD/spectus-template'
+    permissions:
+      contents: write
+      actions: read
+      checks: read
+    with:
+      force: ${{ inputs.force || github.event.schedule == '53 4 * * *' }}
+    secrets:
+      SPECTUS_TOKEN: ${{ secrets.SPECTUS_TOKEN }}

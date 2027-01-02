@@ -1,0 +1,16 @@
+version: 2
+updates:
+  # Proposes each new version of the scanner that the workflows call
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "daily"
+    cooldown:
+      # It would wait three days otherwise
+      exclude:
+        - "CodyCBakerPhD/spectus-scan*"
+    groups:
+      # Both workflows at once
+      spectus-scan:
+        patterns:
+          - "CodyCBakerPhD/spectus-scan*"

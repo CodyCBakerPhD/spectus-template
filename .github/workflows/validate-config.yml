@@ -1,0 +1,25 @@
+name: Validate config
+
+# Checks `config.json` on the `config` branch, and every pull request into that branch. Pull requests into `main` are
+# there for Dependabot's: a new version of the scanner has to accept the configuration, too.
+
+on:
+  pull_request_target:
+    branches:
+      - config
+  pull_request:
+    branches:
+      - main
+  schedule:
+    - cron: '41 6 * * *'  # Every day
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    # Dependabot raises this version
+    uses: CodyCBakerPhD/spectus-scan/.github/workflows/validate-config.yml@v0.1.0
+    # The template itself is checked by template.yml
+    if: github.repository != 'CodyCBakerPhD/spectus-template'
