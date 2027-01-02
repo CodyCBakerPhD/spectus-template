@@ -22,7 +22,7 @@ permissions:
 jobs:
   scan:
     # Dependabot raises this version
-    uses: CodyCBakerPhD/spectus-scan/.github/workflows/scan.yml@v0.1.0
+    uses: CodyCBakerPhD/spectus-scan/.github/workflows/scan.yml@v0.2.0
     # The template itself records nothing
     if: github.repository != 'CodyCBakerPhD/spectus-template'
     permissions:
@@ -33,3 +33,4 @@ jobs:
       force: ${{ inputs.force || github.event.schedule == '53 4 * * *' }}
     secrets:
       SPECTUS_TOKEN: ${{ secrets.SPECTUS_TOKEN }}
+      KEEPALIVE_TOKEN: ${{ secrets.KEEPALIVE_TOKEN }}

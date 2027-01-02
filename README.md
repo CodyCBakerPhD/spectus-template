@@ -7,11 +7,12 @@ The [web page of spectus](https://CodyCBakerPhD.github.io/spectus/) shows them.
 
 ## Setup
 
-1. **[Use this template](https://github.com/CodyCBakerPhD/spectus-template/generate)** to create a public repository, preferably called `spectus-data`.
-   It has to be public, since the page reads it without signing in.
+1. **[Use this template](https://github.com/CodyCBakerPhD/spectus-template/generate)** to create a public repository, preferably called `conspectus-data`.
+   It has to be public, since the page reads it without a token.
 2. Run **Scan workflow runs** once from its Actions tab.
    This records the last 90 days of runs of your public repositories, which can take a few scans if you have many.
-3. Look at them at `https://CodyCBakerPhD.github.io/spectus/?source=YOUR-NAME`, or `?source=YOUR-NAME/REPOSITORY` if it is not called `spectus-data`.
+3. Enter the repository in the [settings of the page](https://CodyCBakerPhD.github.io/spectus/?tab=figure), which your browser remembers.
+   To show it to somebody else, send them `https://CodyCBakerPhD.github.io/spectus/?source=YOUR-NAME/conspectus-data`.
 
 From then on, it scans every hour.
 
@@ -59,11 +60,20 @@ A fine-grained token will not do: GitHub [does not support them](https://docs.gi
 If GitHub refuses a token something, the summary of the scan says what.
 The runs in question are looked up again by later scans, for up to 35 days, so nothing is lost if the token is replaced by then.
 
+### Keeping schedules alive
+
+This is optional as well.
+GitHub turns scheduled workflows off in public repositories after 60 days without activity, and little says so.
+With a token that may change workflows, the scan keeps them on in all public repositories that you can push to, once a week, and the page shows when each was last pinged.
+
+Add that token [as a repository secret](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets) named `KEEPALIVE_TOKEN`.
+Which one it takes, and what is done with it, is described in [spectus-scan](https://github.com/CodyCBakerPhD/spectus-scan/blob/main/docs/keepalive.md#the-token).
+
 ## Branches
 
 - `main`: the workflows, which call [spectus-scan](https://github.com/CodyCBakerPhD/spectus-scan)
 - `config`: which repositories to scan
-- `data`: the records, `data/{owner}/{repository}/{YYYYMM}.jsonl`, which are only ever added to
+- `data`: the records, `data/{owner}/{repository}/{YYYYMM}.jsonl` and `keepalive/{YYYYMM}.jsonl`, which are only ever added to
 - `viewer`: the same records in the form that the web page reads, replaced after every scan
 
 What is recorded, and how, is described in [spectus-scan](https://github.com/CodyCBakerPhD/spectus-scan/blob/main/docs/workflow_runs.md).
